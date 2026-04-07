@@ -1,22 +1,76 @@
+import i18n from 'i18next';
 import { id } from './id';
-import { longitudinalMode, longitudinalModeInstance, longitudinalRoute } from '@ohif/mode-longitudinal';
+import { initToolGroups, toolbarButtons, cornerstone,
+  ohif,
+  dicomsr,
+  dicomvideo,
+  basicLayout,
+  basicRoute,
+  extensionDependencies as basicDependencies,
+  mode as basicMode,
+  modeInstance as basicModeInstance,
+ } from 'mode-basic-patient';
+
+export const tracked = {
+  measurements: '@ohif/extension-measurement-tracking.panelModule.trackedMeasurements',
+  thumbnailList: '@ohif/extension-measurement-tracking.panelModule.seriesList',
+  viewport: '@ohif/extension-measurement-tracking.viewportModule.cornerstone-tracked',
+};
+
+export const extensionDependencies = {
+  // Can derive the versions at least process.env.from npm_package_version
+  ...basicDependencies,
+  '@ohif/extension-measurement-tracking': '^3.0.0',
+};
+
+export const longitudinalInstance = {
+  ...basicLayout,
+  id: ohif.layout,
+  props: {
+    ...basicLayout.props,
+    leftPanels: [tracked.thumbnailList],
+    rightPanels: [cornerstone.segmentation, tracked.measurements],
+    viewports: [
+      {
+        namespace: tracked.viewport,
+        // Re-use the display sets from basic
+        displaySetsToDisplay: basicLayout.props.viewports[0].displaySetsToDisplay,
+      },
+      ...basicLayout.props.viewports,
+      ],
+    }
+  };
+
+
+export const longitudinalRoute =
+    {
+      ...basicRoute,
+      path: 'longitudinalpatient',
+        /*init: ({ servicesManager, extensionManager }) => {
+          //defaultViewerRouteInit
+        },*/
+      layoutInstance: longitudinalInstance,
+    };
 
 export const modeInstance = {
-    ...longitudinalModeInstance,
+    ...basicModeInstance,
     // TODO: We're using this as a route segment
     // We should not be.
     id,
-    routeName: 'template',
-    displayName: 'Template Mode',
+    routeName: 'viewerpatient',
+    displayName: 'Basic Viewer Patient',
     routes: [
       longitudinalRoute
     ],
+    extensions: extensionDependencies,
   };
 
-export const mode = {
-  ...longitudinalMode,
+const mode = {
+  ...basicMode,
   id,
   modeInstance,
+  extensionDependencies,
 };
 
 export default mode;
+export { initToolGroups, toolbarButtons };
